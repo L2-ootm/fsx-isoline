@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FSX Indexer</title>
+<meta name="description" content="Persistent disk index for people and AI agents: du, find, changes and duplicates in milliseconds from one Rust binary, served to agents over MCP.">
+<meta property="og:title" content="FSX Indexer: scan once, ask in milliseconds">
+<meta property="og:description" content="Persistent disk index for people and AI agents. CLI, MCP server and a local memory vault in one Rust binary.">
+<meta property="og:image" content="https://l2-ootm.github.io/fsx/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#07090D">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="bar">
+  <a class="brand" href="#" aria-label="FSX Indexer, top of page">
+    <svg viewBox="0 0 180 24" aria-hidden="true"><g id="lockup"></g></svg>
+  </a>
+  <nav aria-label="Sections">
+    <a href="#install">Install</a><a href="#commands">Commands</a><a href="#mcp">MCP</a><a href="#memory">Memory</a><a href="#benchmarks">Benchmarks</a>
+  </nav>
+  <a class="gh" href="https://github.com/L2-ootm/fsx">GitHub</a>
+</header>
+
+<div class="hero">
+  <canvas id="terrain" aria-hidden="true"></canvas>
+  <div class="in"><div class="col">
+    <h1>Scan once.<br>Ask in milliseconds.</h1>
+    <p class="lede">fsx walks a drive once, keeps the result in a local index, and answers what is using space, where a file is,
+      what changed and what is duplicated. Agents get the same answers as MCP tools, in a few hundred tokens.</p>
+    <div class="cmd"><span class="p">&gt;</span><span id="install-cmd">cargo install fsx-indexer</span><button type="button" data-copy="install-cmd">Copy</button></div>
+    <div class="metrics" role="list">
+      <div role="listitem"><b>181,515</b><span>files indexed</span></div>
+      <div role="listitem"><b class="sig">2.6 s</b><span>full scan</span></div>
+      <div role="listitem"><b>36.3 s</b><span>Get-ChildItem</span></div>
+      <div role="listitem"><b class="sig">24 ms</b><span>du from index</span></div>
+    </div>
+    <p class="src"><code>C:\Windows</code>, warm cache, Ryzen 7 5700X, NVMe. Method in <a href="#benchmarks">Benchmarks</a>.</p>
+  </div></div>
+</div>
+
+<div class="page">
+  <aside class="toc" aria-label="On this page">
+    <a href="#demo">Demo</a><a href="#install">Install</a><a href="#commands">Commands</a><a href="#mcp">MCP setup</a>
+    <a href="#memory">Memory vault</a><a href="#benchmarks">Benchmarks</a><a href="#privacy">Privacy</a><a href="#platforms">Platforms</a>
+  </aside>
+  <main>
+
+  <section id="demo">
+    <h2>A recorded session</h2>
+    <p class="sub">Every line is real output from fsx on a generated demo folder. Nothing was typed by hand.</p>
+    <div class="demo"><img src="assets/fsx-demo.svg" width="1000" height="334" alt="Recorded fsx session: scan, du, find, dups, then memory add and recall on a demo folder"></div>
+    <p class="caption">Recorded with <code>brand/demo/record.py</code>; the transcript is in <code>brand/demo/transcript.json</code>.</p>
+
+    <h3>What <code>du</code> returns</h3>
+    <div class="du" id="du" aria-label="fsx du C:\fsx-demo --top 5">
+      <div class="head">fsx du C:\fsx-demo --top 5</div>
+    </div>
+  </section>
+
+  <section id="install">
+    <h2>Install</h2>
+    <p class="sub">One binary. SQLite is compiled in. No service, no account.</p>
+    <h3>Release archive</h3>
+    <p>Download the archive for your platform from <a href="https://github.com/L2-ootm/fsx/releases">Releases</a>
+      (Windows x64, Linux x64, macOS Apple silicon), check it against <code>SHA256SUMS.txt</code>, and put <code>fsx</code> on your <code>PATH</code>.</p>
+    <h3>From source</h3>
+<pre><span class="p">&gt; </span>cargo install fsx-indexer        <span class="c"># Rust 1.88 or newer</span>
+<span class="p">&gt; </span>fsx --version
+fsx 0.1.0</pre>
+    <p>Agents can follow <a href="https://github.com/L2-ootm/fsx/blob/main/install.md">install.md</a>, which also registers the MCP server
+      and indexes a first root.</p>
+  </section>
+
+  <section id="commands">
+    <h2>Commands</h2>
+    <p class="sub">Add <code>--json</code> to any command. Every answer carries <code>index_age_s</code>.</p>
+    <div class="tw"><table>
+      <thead><tr><th>Command</th><th>Answer</th></tr></thead>
+      <tbody>
+        <tr><td><code>fsx scan &lt;root&gt;</code></td><td>Walk a folder or drive and (re)build its index. Hashes of unchanged files are kept.</td></tr>
+        <tr><td><code>fsx du &lt;path&gt;</code></td><td>Biggest subfolders, with file counts and sizes. <code>--depth</code>, <code>--top</code>.</td></tr>
+        <tr><td><code>fsx find &lt;under&gt;</code></td><td>Files by <code>--name</code> glob, <code>--ext</code>, <code>--min-size</code>, <code>--max-size</code>, <code>--newer</code>, <code>--older</code>.</td></tr>
+        <tr><td><code>fsx since 7d &lt;under&gt;</code></td><td>Files created or modified after a time, newest first.</td></tr>
+        <tr><td><code>fsx dups &lt;under&gt;</code></td><td>Duplicates: size, then head and tail, then full BLAKE3. Hashes cached in the index.</td></tr>
+        <tr><td><code>fsx status</code></td><td>Indexed roots, age, size, completeness.</td></tr>
+        <tr><td><code>fsx mem ...</code></td><td>The memory vault: add, recall, get, link, supersede.</td></tr>
+        <tr><td><code>fsx mcp</code></td><td>MCP server on stdio.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="grid2">
+      <div class="card"><h3>adaptive (default)</h3><p>Times every directory listing against a measured baseline and cuts subtrees more than 20x slower, reporting each cut in <code>cut_dirs</code>.</p></div>
+      <div class="card"><h3>exact</h3><p>Lists everything, however long a pathological subtree takes. Use it when completeness matters more than time.</p></div>
+    </div>
+  </section>
+
+  <section id="mcp">
+    <h2>MCP setup</h2>
+    <p class="sub">Nine tools over stdio: scan, du, find, since, dups, status, and memory recall, get, add.</p>
+    <h3>Claude Code</h3>
+<pre><span class="p">&gt; </span>claude mcp add fsx --scope user -- fsx mcp</pre>
+    <h3>Claude Desktop, Cursor, Windsurf and other clients</h3>
+<pre>{
+  "mcpServers": {
+    "fsx": { "command": "fsx", "args": ["mcp"] }
+  }
+}</pre>
+    <p>Use the full path if <code>fsx</code> is not on the client's <code>PATH</code>. Per-client config locations:
+      <a href="https://github.com/L2-ootm/fsx/blob/main/docs/MCP.md">docs/MCP.md</a>.</p>
+  </section>
+
+  <section id="memory">
+    <h2>Memory vault</h2>
+    <p class="sub">Markdown notes on disk are the source of truth. A SQLite FTS5 index is derived from them.</p>
+<pre><span class="p">&gt; </span>fsx mem add --type decision --title "Raw video lives on the archive disk" --body "Move raw footage after the edit."
+<span class="p">&gt; </span>fsx mem recall "where does raw footage go"
+<span class="c">budget=1200  more=0  query=where does raw footage go  superseded_hidden=0  tokens=114
+hits:
+  2026-11-28  decisions/2026-11-28-raw-video-lives-on-the-archive-disk  Move raw footage after the edit.</span></pre>
+    <ul>
+      <li>Lives in <code>~/.fsx/vault</code>, or <code>FSX_VAULT</code>. Notes can be edited by hand; the index follows.</li>
+      <li>Recall returns ids, titles and one-line summaries within a token budget. Fetch full text only for the ids you need.</li>
+      <li>Ranking: BM25 over weighted fields, entities and a type hint, fused with Reciprocal Rank Fusion. Superseded notes are hidden.</li>
+      <li><code>add</code> refuses e-mail addresses, phone numbers and token-like secrets.</li>
+      <li>Optional semantic recall: <code>fsx mem model pull</code> downloads a static embedding model (MIT, 512 MB, pinned commit). The only network use in fsx.</li>
+    </ul>
+  </section>
+
+  <section id="benchmarks">
+    <h2>Benchmarks</h2>
+    <p class="sub">Measured 2026-11-28 with <code>bench/bench.ps1</code>. Both tools counted the same 181,515 files and 46,273,462,957 bytes.</p>
+    <div class="tw"><table>
+      <thead><tr><th><code>C:\Windows</code>, warm cache</th><th style="text-align:right">Median</th></tr></thead>
+      <tbody>
+        <tr><td><code>Get-ChildItem -Recurse -File</code> + sum of sizes (3 runs)</td><td class="n">36.3 s</td></tr>
+        <tr class="win"><td><code>fsx scan --mode exact</code>, walk + index write (3 runs)</td><td class="n">2.62 s</td></tr>
+        <tr class="win"><td><code>fsx du --top 15</code> (15 runs)</td><td class="n">23.7 ms</td></tr>
+        <tr><td><code>fsx find --ext dll --min-size 10MB</code> (15 runs)</td><td class="n">133.8 ms</td></tr>
+        <tr><td><code>fsx since 7d</code> (15 runs)</td><td class="n">457.0 ms</td></tr>
+      </tbody>
+    </table></div>
+    <p>Query times include process start. AMD Ryzen 7 5700X, 16 logical CPUs, NVMe, Windows 11 build 26200. Not measured:
+      cold cache, spinning disks, Linux and macOS. Full method: <a href="https://github.com/L2-ootm/fsx/blob/main/docs/BENCHMARKS.md">docs/BENCHMARKS.md</a>.</p>
+  </section>
+
+  <section id="privacy">
+    <h2>Privacy</h2>
+    <p class="sub">Local only. fsx never modifies, moves or deletes your files.</p>
+    <ul>
+      <li>Indexes live in <code>%LOCALAPPDATA%\fsx</code> or <code>~/.local/share/fsx</code> (or <code>FSX_HOME</code>). An index of paths is sensitive: keep it out of synced folders.</li>
+      <li><code>.ssh</code>, <code>.gnupg</code>, <code>.fsx</code> and <code>FSX_DENY</code> folders are never listed in results. They still count in totals.</li>
+      <li>MCP answers contain real paths; the server instructs agents not to send them to third parties.</li>
+    </ul>
+  </section>
+
+  <section id="platforms">
+    <h2>Platforms</h2>
+    <div class="tw"><table>
+      <thead><tr><th></th><th>Windows</th><th>Linux</th><th>macOS</th></tr></thead>
+      <tbody>
+        <tr><td>Tests pass</td><td>yes, 24</td><td>yes, 23</td><td>in CI</td></tr>
+        <tr><td>Benchmarked</td><td>yes</td><td>no</td><td>no</td></tr>
+        <tr><td>Real use</td><td>yes</td><td>little</td><td>none yet</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  </main>
+</div>
+
+<footer><div class="in">
+  <span>L2 Research Lab // FSX Indexer 0.1.0</span>
+  <a href="https://github.com/L2-ootm/fsx">Source</a>
+  <a href="https://github.com/L2-ootm/fsx/blob/main/CHANGELOG.md">Changelog</a>
+  <a href="https://github.com/L2-ootm/fsx/blob/main/SECURITY.md">Security</a>
+  <span>MIT or Apache-2.0</span>
+</div></footer>
+
+<script src="assets/topo.js"></script>
+<script>
+  // Lockup: same geometry as brand/build.py.
+  (function () {
+    const G = { F:"M5 19V5H19M5 12H15", S:"M19 5H5V12H19V19H5", X:"M5 5L19 19M19 5L5 19", I:"M5 5V19", N:"M5 19V5L19 19V5",
+                D:"M5 5H13L19 11V13L13 19H5Z", E:"M19 5H5V19H19M5 12H15", R:"M5 19V5H19V12H5M12 12L19 19" };
+    const word = (t, x, y, s, sw) => { let o = "", tx = x; for (const ch of t) { o += `<path d="${G[ch]}" transform="translate(${tx} ${y}) scale(${s})" stroke="#fff" fill="none" stroke-width="${sw / s}" stroke-linecap="square" stroke-linejoin="miter"/>`; tx += (ch === "I" ? 10 : 20) * s; } return o; };
+    document.getElementById("lockup").innerHTML =
+      '<path d="M5 19V5H19M5 12H15" stroke="#fff" fill="none" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter"/><rect x="10" y="17.5" width="3" height="3" fill="#00E5FF"/>' +
+      word("FSX", 28, 0, 1, 3) + '<path d="M94.5 19L98.5 5M100.5 19L104.5 5" stroke="#7E8A97" fill="none" stroke-width="1.5" stroke-linecap="square"/>' +
+      word("INDEXER", 110, 9.5, 0.5, 1.75);
+  })();
+
+  // Terrain: interactive in the hero only, masked away from the text column by CSS.
+  const terrain = document.getElementById("terrain");
+  const topo = FsxTopo(terrain, { seed: 11, levels: 13, rest: "rgba(150,165,180,.17)", radius: 240 });
+  // Resting glow right of the text column until the pointer takes over.
+  const rest = () => { const r = terrain.getBoundingClientRect(); topo.glowAt(r.width * (innerWidth > 900 ? 0.8 : 0.6), r.height * 0.55); };
+  rest(); addEventListener("pointerleave", rest);
+
+  // du block: real numbers from brand/demo/transcript.json (fsx du C:\fsx-demo --top 5).
+  (function () {
+    const rows = [["videos", 8.32e9, "8.32 GB"], ["photos", 276.9e6, "276.9 MB"], ["code", 236.6e6, "236.6 MB"], ["backup", 37.5e6, "37.5 MB"], ["docs", 10.1e6, "10.1 MB"]];
+    const box = document.getElementById("du"), max = rows[0][1];
+    for (const [n, b, s] of rows) {
+      const r = document.createElement("div"); r.className = "row";
+      r.innerHTML = `<span class="name">${n}</span><span class="track"><span class="fill" data-w="${Math.max(0.6, 100 * b / max)}"></span></span><span class="val">${s}</span>`;
+      box.appendChild(r);
+    }
+    const grow = () => box.querySelectorAll(".fill").forEach((f) => (f.style.width = f.dataset.w + "%"));
+    if (!("IntersectionObserver" in window)) return grow();
+    new IntersectionObserver((es, o) => { if (es.some((e) => e.isIntersecting)) { grow(); o.disconnect(); } }, { threshold: 0.4 }).observe(box);
+  })();
+
+  // Copy buttons.
+  document.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent); b.textContent = "Copied"; }
+    catch { b.textContent = "Select"; }
+    setTimeout(() => (b.textContent = "Copy"), 1600);
+  }));
+
+  // Table of contents: mark the section in view.
+  (function () {
+    const links = [...document.querySelectorAll(".toc a")];
+    const byId = new Map(links.map((a) => [a.getAttribute("href").slice(1), a]));
+    if (!("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove("on")); byId.get(e.target.id)?.classList.add("on"); } }),
+      { rootMargin: "-30% 0px -60% 0px" });
+    document.querySelectorAll("main section").forEach((s) => io.observe(s));
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+[
+ [
+  {
+   "cmd": "fsx scan C:\\fsx-demo",
+   "out": [
+    "cut_dirs=0  db=C:\\fsx-demo-rec4\\c__fsx_demo.db  dirs=28  errors=0  files=632  hashes_kept=0  root=C:\\fsx-demo  size=8.88 GB  store_s=0.01  walk_s=0.0"
+   ]
+  },
+  {
+   "cmd": "fsx du C:\\fsx-demo --top 5",
+   "out": [
+    "bytes=8881150008  cut_dirs=0  files=632  index_age_s=0  more=0  path=C:\\fsx-demo  root=C:\\fsx-demo  size=8.88 GB",
+    "dirs:",
+    "  videos  4  8.32 GB",
+    "  photos  64  276.9 MB",
+    "  code  543  236.6 MB",
+    "  backup  8  37.5 MB",
+    "  docs  13  10.1 MB"
+   ]
+  }
+ ],
+ [
+  {
+   "cmd": "fsx find C:\\fsx-demo --ext mp4,mov --min-size 1GB",
+   "out": [
+    "cut_dirs=0  index_age_s=0  matched=3  more=0  root=C:\\fsx-demo  under=C:\\fsx-demo",
+    "files:",
+    "  videos\\interview-raw.mov  3.12 GB  2026-11-28 17:11",
+    "  videos\\launch-keynote.mp4  2.41 GB  2026-11-28 17:11",
+    "  videos\\drone-coast.mp4  1.87 GB  2026-11-28 17:11"
+   ]
+  },
+  {
+   "cmd": "fsx dups C:\\fsx-demo --top 3",
+   "out": [
+    "cut_dirs=0  groups=7  hashed_now=15  hashes_cached=0  index_age_s=0  min_size=1.0 MB  more=4  reclaimable=37.5 MB  reclaimable_bytes=37543885  root=C:\\fsx-demo  secs=0.4  under=C:\\fsx-demo",
+    "top:",
+    "  3  backup\\handbook (1).pdf | backup\\handbook-final.pdf | docs\\handbook.pdf  14.2 MB  7.1 MB",
+    "  2  backup\\old-phone\\IMG_4131.jpg | photos\\2025\\IMG_4131.jpg  5.7 MB  5.7 MB",
+    "  2  backup\\old-phone\\IMG_4123.jpg | photos\\2025\\IMG_4123.jpg  5.3 MB  5.3 MB"
+   ]
+  }
+ ],
+ [
+  {
+   "cmd": "fsx mem add --type decision --title \"Raw video lives on the archive disk\" --body \"Move raw footage after the edit.\"",
+   "out": [
+    "id=decisions/2026-11-28-raw-video-lives-on-the-archive-disk  path=C:\\fsx-demo-rec4\\vault\\decisions\\2026-11-28-raw-video-lives-on-the-archive-disk.md  tokens=62  vectors=skipped: model file missing: C:\\fsx-demo-rec4\\models\\minishlab__potion-multilingual-128M\\config.json (run `fsx mem model pull`)"
+   ]
+  },
+  {
+   "cmd": "fsx mem recall \"where does raw footage go\"",
+   "out": [
+    "budget=1200  more=0  next=fsx_mem_get with ids for full text  query=where does raw footage go  superseded_hidden=0  tokens=114",
+    "hits:",
+    "  2026-11-28  decisions/2026-11-28-raw-video-lives-on-the-archive-disk  Move raw footage after the edit.  Raw video lives on the archive disk  decision"
+   ]
+  }
+ ]
+]

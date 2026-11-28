@@ -1,0 +1,73 @@
+<!doctype html>
+<!-- FSX social preview / README hero. Render: python brand/social/render.py
+     Variants by hash: #social (1280x640, dark), #hero-dark and #hero-light (1280x400).
+     Numbers on this card come from docs/BENCHMARKS.md (measured 2026-11-28, method there). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FSX Indexer card</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&family=JetBrains+Mono:wght@500;600&display=block" rel="stylesheet">
+<style>
+  :root { --bg:#07090D; --panel:#0E1218; --ink:#FFFFFF; --body:#B9C2CC; --mute:#7E8A97; --rule:#1E2530; --sig:#00E5FF; --topo:rgba(150,165,180,.20); }
+  body.light { --bg:#F5F7FA; --panel:#FFFFFF; --ink:#07090D; --body:#3A4350; --mute:#5B6573; --rule:#D5DBE3; --sig:#0086A8; --topo:rgba(40,55,75,.16); }
+  html, body { margin:0; background:var(--bg); }
+  body { width:1280px; height:640px; overflow:hidden; position:relative; font-family:Inter, "Segoe UI", sans-serif; color:var(--ink); }
+  body.hero { height:400px; }
+  canvas { position:absolute; inset:0; width:100%; height:100%;
+           -webkit-mask-image:linear-gradient(90deg, transparent 0 48%, #000 78%); mask-image:linear-gradient(90deg, transparent 0 48%, #000 78%); }
+  .col { position:absolute; left:80px; top:0; bottom:0; width:720px; display:flex; flex-direction:column; justify-content:center; gap:26px; }
+  .hero .col { gap:18px; }
+  .lockup { height:56px; width:420px; }
+  .hero .lockup { height:44px; width:330px; }
+  h1 { margin:0; font-weight:800; font-size:60px; line-height:1.02; letter-spacing:-.025em; }
+  .hero h1 { font-size:46px; }
+  p { margin:0; font-size:23px; line-height:1.4; color:var(--body); max-width:640px; }
+  .hero p { font-size:19px; }
+  .metrics { display:flex; gap:0; border:1px solid var(--rule); background:var(--panel); width:max-content; border-radius:2px; }
+  .metrics div { padding:12px 20px; border-left:1px solid var(--rule); }
+  .metrics div:first-child { border-left:0; }
+  .metrics b { display:block; font:600 22px "JetBrains Mono", Consolas, monospace; font-variant-numeric:tabular-nums; color:var(--ink); }
+  .metrics b.sig { color:var(--sig); }
+  .metrics span { display:block; font:500 11px "JetBrains Mono", Consolas, monospace; letter-spacing:.14em; text-transform:uppercase; color:var(--mute); margin-top:4px; }
+  .hero .metrics b { font-size:18px; }
+  .foot { position:absolute; left:80px; bottom:40px; font:500 12px "JetBrains Mono", Consolas, monospace; letter-spacing:.2em; text-transform:uppercase; color:var(--mute); }
+  .hero .foot { display:none; }
+</style>
+</head>
+<body>
+<canvas id="t"></canvas>
+<div class="col">
+  <svg class="lockup" viewBox="0 0 180 24" aria-label="FSX Indexer"><g id="lk"></g></svg>
+  <h1>Scan once.<br>Ask in milliseconds.</h1>
+  <p>A persistent disk index for people and AI agents: <code style="font:500 .9em 'JetBrains Mono',monospace">du</code>, find, changes and duplicates from one Rust binary, served to agents over MCP.</p>
+  <div class="metrics">
+    <div><b>181,515</b><span>files indexed</span></div>
+    <div><b class="sig">2.6 s</b><span>full scan</span></div>
+    <div><b>36.3 s</b><span>Get-ChildItem</span></div>
+    <div><b class="sig">24 ms</b><span>du from index</span></div>
+  </div>
+</div>
+<div class="foot">L2 Research Lab // MIT or Apache-2.0 // C:\Windows, Ryzen 7 5700X, warm cache</div>
+<script src="../../site/assets/topo.js"></script>
+<script>
+  const v = (location.hash || "#social").slice(1);
+  if (v.startsWith("hero")) document.body.classList.add("hero");
+  if (v.endsWith("light")) document.body.classList.add("light");
+  const cs = getComputedStyle(document.body);
+  const ink = cs.getPropertyValue("--ink").trim(), sig = cs.getPropertyValue("--sig").trim(), lab = cs.getPropertyValue("--mute").trim();
+  // Lockup geometry: same paths as brand/build.py (mark, FSX, //, INDEXER).
+  const G = { F:"M5 19V5H19M5 12H15", S:"M19 5H5V12H19V19H5", X:"M5 5L19 19M19 5L5 19", I:"M5 5V19", N:"M5 19V5L19 19V5",
+              D:"M5 5H13L19 11V13L13 19H5Z", E:"M19 5H5V19H19M5 12H15", R:"M5 19V5H19V12H5M12 12L19 19" };
+  const word = (t, x, y, s, sw) => { let o = "", tx = x; for (const ch of t) { o += `<path d="${G[ch]}" transform="translate(${tx} ${y}) scale(${s})" stroke="${ink}" fill="none" stroke-width="${sw / s}" stroke-linecap="square" stroke-linejoin="miter"/>`; tx += (ch === "I" ? 10 : 20) * s; } return o; };
+  document.getElementById("lk").innerHTML =
+    `<path d="M5 19V5H19M5 12H15" stroke="${ink}" fill="none" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter"/><rect x="10" y="17.5" width="3" height="3" fill="${sig}"/>` +
+    word("FSX", 28, 0, 1, 3) +
+    `<path d="M94.5 19L98.5 5M100.5 19L104.5 5" stroke="${lab}" fill="none" stroke-width="1.5" stroke-linecap="square"/>` +
+    word("INDEXER", 110, 9.5, 0.5, 1.75);
+  // A single static glow over the terrain, in the signal color, right of the text column.
+  const rgb = v.endsWith("light") ? "0,134,168" : "0,229,255";
+  FsxTopo(document.getElementById("t"), { seed: 11, rest: cs.getPropertyValue("--topo").trim(), interactive: false, levels: 13, glow: rgb, radius: 300 }).glowAt(1010, v.startsWith("hero") ? 210 : 330);
+</script>
+</body>
+</html>

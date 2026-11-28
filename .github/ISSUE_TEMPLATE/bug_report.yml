@@ -1,0 +1,51 @@
+name: Bug report
+description: Something fsx does wrong, with a way to reproduce it.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not paste real paths, index files or vault notes you would not want public. Replace them with placeholders.
+        Security problems go to https://github.com/L2-ootm/fsx/security/advisories/new instead.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `fsx --version`.
+      placeholder: fsx 0.1.0
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options: [Windows, Linux, macOS, Other]
+    validations:
+      required: true
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Where
+      options: [CLI, MCP server, Memory vault, Install or build]
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: The exact commands, or the MCP tool call and arguments.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual result
+      description: What you expected, and what happened instead. Include the `--json` output if it helps.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Drive type (SSD, HDD, network share), size of the tree, scan mode, anything unusual.

@@ -1,0 +1,4 @@
+/target/
+.claude/
+*.db
+*.sqlite

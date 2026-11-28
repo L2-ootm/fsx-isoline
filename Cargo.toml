@@ -1,0 +1,49 @@
+[package]
+name = "fsx-indexer"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.88"
+description = "Persistent disk index for people and AI agents: scan once, then du/find/since/dups in milliseconds, plus a local memory vault and an MCP server."
+license = "MIT OR Apache-2.0"
+authors = ["L2 Systems"]
+repository = "https://github.com/L2-ootm/fsx"
+homepage = "https://l2-ootm.github.io/fsx/"
+documentation = "https://docs.rs/fsx-indexer"
+readme = "README.md"
+keywords = ["filesystem", "indexer", "mcp", "duplicates", "disk-usage"]
+categories = ["command-line-utilities", "filesystem"]
+include = [
+    "/src/**/*.rs",
+    "/examples/**/*.rs",
+    "/Cargo.toml",
+    "/Cargo.lock",
+    "/README.md",
+    "/CHANGELOG.md",
+    "/LICENSE-MIT",
+    "/LICENSE-APACHE",
+]
+
+[lib]
+name = "fsx_indexer"
+path = "src/lib.rs"
+
+[[bin]]
+name = "fsx"
+path = "src/main.rs"
+
+[dependencies]
+rayon = "1"
+blake3 = "1"
+clap = { version = "4", features = ["derive"] }
+rusqlite = { version = "0.37", features = ["bundled"] }
+serde_json = "1"
+unicode-normalization = "0.1"
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
