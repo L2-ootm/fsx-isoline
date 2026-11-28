@@ -1,25 +1,25 @@
-# fsx install (for agents and people)
+# FSX Isoline install (for agents and people)
 
-Goal: `fsx` on the `PATH`, the MCP server registered, one root indexed. Every step can be re-run safely.
+FSX Isoline installs one binary, `fsx`. Goal: `fsx` on the `PATH`, the MCP server registered, one root indexed. Every step can be re-run safely.
 
 ## 1. Get the binary
 
 Pick one.
 
-**Release archive.** From <https://github.com/L2-ootm/fsx/releases/latest> download the archive for the platform:
+**Release archive.** From <https://github.com/L2-ootm/fsx-isoline/releases/latest> download the archive for the platform:
 
 | Platform | Archive |
 |---|---|
-| Windows x64 | `fsx-<version>-x86_64-pc-windows-msvc.zip` |
-| Linux x64 | `fsx-<version>-x86_64-unknown-linux-gnu.tar.gz` |
-| macOS Apple silicon | `fsx-<version>-aarch64-apple-darwin.tar.gz` |
+| Windows x64 | `fsx-isoline-<version>-x86_64-pc-windows-msvc.zip` |
+| Linux x64 | `fsx-isoline-<version>-x86_64-unknown-linux-gnu.tar.gz` |
+| macOS Apple silicon | `fsx-isoline-<version>-aarch64-apple-darwin.tar.gz` |
 
 Verify it before extracting:
 
 ```powershell
 # Windows
-(Get-FileHash .\fsx-0.1.0-x86_64-pc-windows-msvc.zip -Algorithm SHA256).Hash.ToLower()
-Select-String fsx-0.1.0-x86_64-pc-windows-msvc.zip SHA256SUMS.txt
+(Get-FileHash .\fsx-isoline-0.1.0-x86_64-pc-windows-msvc.zip -Algorithm SHA256).Hash.ToLower()
+Select-String fsx-isoline-0.1.0-x86_64-pc-windows-msvc.zip SHA256SUMS.txt
 ```
 
 ```sh
@@ -29,7 +29,7 @@ shasum -a 256 -c SHA256SUMS.txt --ignore-missing
 
 Put the binary in a folder on the `PATH` (for example `~/.local/bin`, or `%USERPROFILE%\.local\bin` on Windows).
 
-**Cargo.** `cargo install fsx-indexer` (needs Rust 1.88 or newer; builds SQLite from source, so a C compiler must be
+**Cargo.** `cargo install fsx-isoline` (needs Rust 1.88 or newer; builds SQLite from source, so a C compiler must be
 present: MSVC Build Tools on Windows, `cc` elsewhere).
 
 Check: `fsx --version` prints `fsx 0.1.0`.

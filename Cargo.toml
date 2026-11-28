@@ -1,16 +1,16 @@
 [package]
-name = "fsx-indexer"
+name = "fsx-isoline"
 version = "0.1.0"
 edition = "2021"
 rust-version = "1.88"
 description = "Persistent disk index for people and AI agents: scan once, then du/find/since/dups in milliseconds, plus a local memory vault and an MCP server."
 license = "MIT OR Apache-2.0"
 authors = ["L2 Systems"]
-repository = "https://github.com/L2-ootm/fsx"
-homepage = "https://l2-ootm.github.io/fsx/"
-documentation = "https://docs.rs/fsx-indexer"
+repository = "https://github.com/L2-ootm/fsx-isoline"
+homepage = "https://l2-ootm.github.io/fsx-isoline/"
+documentation = "https://docs.rs/fsx-isoline"
 readme = "README.md"
-keywords = ["filesystem", "indexer", "mcp", "duplicates", "disk-usage"]
+keywords = ["filesystem", "index", "mcp", "duplicates", "disk-usage"]
 categories = ["command-line-utilities", "filesystem"]
 include = [
     "/src/**/*.rs",
@@ -24,7 +24,7 @@ include = [
 ]
 
 [lib]
-name = "fsx_indexer"
+name = "fsx_isoline"
 path = "src/lib.rs"
 
 [[bin]]

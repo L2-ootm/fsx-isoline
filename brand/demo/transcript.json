@@ -3,7 +3,7 @@
   {
    "cmd": "fsx scan C:\\fsx-demo",
    "out": [
-    "cut_dirs=0  db=C:\\fsx-demo-rec4\\c__fsx_demo.db  dirs=28  errors=0  files=632  hashes_kept=0  root=C:\\fsx-demo  size=8.88 GB  store_s=0.01  walk_s=0.0"
+    "cut_dirs=0  db=C:\\isoline-rec\\c__fsx_demo.db  dirs=28  errors=0  files=632  hashes_kept=0  root=C:\\fsx-demo  size=8.88 GB  store_s=0.01  walk_s=0.0"
    ]
   },
   {
@@ -45,7 +45,7 @@
   {
    "cmd": "fsx mem add --type decision --title \"Raw video lives on the archive disk\" --body \"Move raw footage after the edit.\"",
    "out": [
-    "id=decisions/2026-11-28-raw-video-lives-on-the-archive-disk  path=C:\\fsx-demo-rec4\\vault\\decisions\\2026-11-28-raw-video-lives-on-the-archive-disk.md  tokens=62  vectors=skipped: model file missing: C:\\fsx-demo-rec4\\models\\minishlab__potion-multilingual-128M\\config.json (run `fsx mem model pull`)"
+    "id=decisions/2026-11-28-raw-video-lives-on-the-archive-disk  path=C:\\isoline-rec\\vault\\decisions\\2026-11-28-raw-video-lives-on-the-archive-disk.md  tokens=62  vectors=skipped: model file missing: C:\\isoline-rec\\models\\minishlab__potion-multilingual-128M\\config.json (run `fsx mem model pull`)"
    ]
   },
   {

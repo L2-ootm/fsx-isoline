@@ -11,6 +11,7 @@ ap.add_argument("page")
 ap.add_argument("out")
 ap.add_argument("width", type=int)
 ap.add_argument("height", type=int)
+ap.add_argument("--budget", type=int, default=6000, help="virtual time in ms before the shot (animated SVGs: pick a moment inside a scene)")
 ap.add_argument("--chrome", default=r"C:\Program Files\Google\Chrome\Application\chrome.exe")
 a = ap.parse_args()
 url = a.page if "://" in a.page else "file:///" + os.path.abspath(a.page).replace("\\", "/")
@@ -24,7 +25,7 @@ if a.width < 500:
                 f'<iframe src="{url}" width="{a.width}" height="{a.height}"></iframe>')
     url, a.width = "file:///" + wrap.replace("\\", "/"), 500
 subprocess.run([a.chrome, "--headless=new", "--disable-gpu", "--hide-scrollbars", f"--window-size={a.width},{a.height}",
-                "--virtual-time-budget=6000", f"--screenshot={os.path.abspath(a.out)}", url],
+                f"--virtual-time-budget={a.budget}", f"--screenshot={os.path.abspath(a.out)}", url],
                check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 if url.endswith("wrap.html"):
     from PIL import Image  # crop the 500 px capture back to the iframe width

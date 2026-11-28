@@ -145,7 +145,7 @@ svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewB
 <rect x="1" y="1" width="{W - 2}" height="30" rx="5" fill="#0E1218"/>
 <path d="M1 31H{W - 1}" stroke="#1E2530"/>
 <g transform="translate(16 8) scale(0.6)" fill="none" stroke="#00E5FF" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter"><path d="M5 19V5H19M5 12H15"/><rect x="10" y="17.5" width="3" height="3" fill="#00E5FF" stroke="none"/></g>
-<text x="{W / 2}" y="20" text-anchor="middle" style="font-size:11px;letter-spacing:.2em" fill="#7E8A97">FSX // RECORDED SESSION</text>
+<text x="{W / 2}" y="20" text-anchor="middle" style="font-size:11px;letter-spacing:.2em" fill="#7E8A97">FSX ISOLINE // RECORDED SESSION</text>
 {''.join(body)}
 </svg>
 """

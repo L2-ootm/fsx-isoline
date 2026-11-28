@@ -7,7 +7,7 @@ Only the latest release receives security fixes while fsx is before 1.0.
 ## Reporting a vulnerability
 
 Report privately through GitHub: **Security > Report a vulnerability**
-(<https://github.com/L2-ootm/fsx/security/advisories/new>). Do not open a public issue for a vulnerability.
+(<https://github.com/L2-ootm/fsx-isoline/security/advisories/new>). Do not open a public issue for a vulnerability.
 
 Include the version (`fsx --version`), the platform, and steps to reproduce. You will get an answer within seven
 days. Once a fix is released, the advisory is published with credit to the reporter unless you ask otherwise.

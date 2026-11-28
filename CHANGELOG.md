@@ -8,7 +8,7 @@ Before 1.0, minor versions may change the index format and JSON fields.
 
 ## [0.1.0] - 2026-11-28
 
-First public release.
+First public release, as FSX Isoline (crate `fsx-isoline`, command `fsx`).
 
 ### Added
 
@@ -29,5 +29,5 @@ First public release.
   `%LOCALAPPDATA%` on Windows and XDG elsewhere.
 - `examples/walkbench.rs`: walk, roll-up and duplicate benchmark without writing an index.
 
-[Unreleased]: https://github.com/L2-ootm/fsx/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/L2-ootm/fsx/releases/tag/v0.1.0
+[Unreleased]: https://github.com/L2-ootm/fsx-isoline/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/L2-ootm/fsx-isoline/releases/tag/v0.1.0

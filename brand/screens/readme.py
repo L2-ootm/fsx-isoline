@@ -13,7 +13,7 @@ import sys
 theme, out = sys.argv[1], sys.argv[2]
 root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 md = open(os.path.join(root, "README.md"), encoding="utf-8").read()
-r = subprocess.run(["gh", "api", "markdown", "--input", "-"], input=json.dumps({"text": md, "mode": "gfm"}),
+r = subprocess.run(["gh", "api", "markdown", "--input", "-"], input=json.dumps({"text": md, "mode": "markdown"}),
                    capture_output=True, text=True, encoding="utf-8", check=True)
 bg = "#0d1117" if theme == "dark" else "#ffffff"
 body = r.stdout

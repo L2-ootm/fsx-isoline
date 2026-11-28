@@ -49,7 +49,7 @@ jobs:
       - name: archive
         shell: bash
         run: |
-          name="fsx-${TAG#v}-${{ matrix.target }}"
+          name="fsx-isoline-${TAG#v}-${{ matrix.target }}"
           mkdir -p "dist/$name"
           bin=fsx; [ "${{ runner.os }}" = "Windows" ] && bin=fsx.exe
           cp "target/${{ matrix.target }}/release/$bin" README.md CHANGELOG.md LICENSE-MIT LICENSE-APACHE "dist/$name/"
@@ -82,7 +82,7 @@ jobs:
       - name: checksums
         run: |
           cd dist
-          sha256sum fsx-* > SHA256SUMS.txt
+          sha256sum fsx-isoline-* > SHA256SUMS.txt
           cat SHA256SUMS.txt
       - name: release notes from CHANGELOG.md
         run: |
@@ -90,4 +90,4 @@ jobs:
           awk -v v="$v" '$0 ~ "^## \\[" v "\\]" {f=1; next} /^## \[/ {f=0} f' CHANGELOG.md > notes.md
           test -s notes.md || { echo "no CHANGELOG.md section for $v"; exit 1; }
       - name: create draft release
-        run: gh release create "$TAG" dist/* --draft --verify-tag --title "fsx $TAG" --notes-file notes.md
+        run: gh release create "$TAG" dist/* --draft --verify-tag --title "FSX Isoline $TAG" --notes-file notes.md

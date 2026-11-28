@@ -1,18 +1,18 @@
 <div align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="brand/social/hero-dark.png">
-    <img src="brand/social/hero-light.png" alt="FSX Indexer. Scan once. Ask in milliseconds. 181,515 files indexed, full scan 2.6 s against 36.3 s for Get-ChildItem, du from the index 24 ms." width="100%">
+    <img src="brand/social/hero-light.png" alt="FSX Isoline. Scan once. Ask in milliseconds. 181,515 files indexed, full scan 2.6 s against 36.3 s for Get-ChildItem, du from the index 24 ms." width="100%">
   </picture>
 
   <p>
-    <a href="https://github.com/L2-ootm/fsx/actions/workflows/ci.yml"><img src="https://github.com/L2-ootm/fsx/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-    <a href="https://crates.io/crates/fsx-indexer"><img src="https://img.shields.io/crates/v/fsx-indexer?color=00A3B8&label=crates.io" alt="crates.io"></a>
+    <a href="https://github.com/L2-ootm/fsx-isoline/actions/workflows/ci.yml"><img src="https://github.com/L2-ootm/fsx-isoline/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+    <a href="https://crates.io/crates/fsx-isoline"><img src="https://img.shields.io/crates/v/fsx-isoline?color=00A3B8&label=crates.io" alt="crates.io"></a>
     <a href="#license"><img src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-0E1218" alt="License: MIT OR Apache-2.0"></a>
     <img src="https://img.shields.io/badge/MCP-server-0E1218" alt="MCP server">
   </p>
 
   <p>
-    <a href="https://l2-ootm.github.io/fsx/"><b>Docs</b></a> ·
+    <a href="https://l2-ootm.github.io/fsx-isoline/"><b>Docs</b></a> ·
     <a href="#install">Install</a> ·
     <a href="#mcp-setup">MCP setup</a> ·
     <a href="docs/BENCHMARKS.md">Benchmarks</a> ·
@@ -20,12 +20,15 @@
   </p>
 </div>
 
-**fsx** walks a drive once, keeps the result in a local SQLite index, and answers "what is using space", "where is
+**FSX Isoline** (the command is `fsx`) walks a drive once, keeps the result in a local SQLite index, and answers "what is using space", "where is
 that file", "what changed" and "what is duplicated" from the index in milliseconds. The same queries are served to
 AI agents as MCP tools, with small JSON answers instead of directory dumps. A local memory vault lets agents
 recall notes about people, decisions and runbooks within a token budget.
 
 One Rust binary. No service, no account, no network use except one opt-in model download.
+
+The name: an isoline is a contour line on a map, a line through points of equal height. The index draws the same kind
+of map of a disk, so you can see where the space is without walking the ground again.
 
 ## 30-second demo
 
@@ -63,15 +66,15 @@ Both tools counted the same 181,515 files and 46,273,462,957 bytes. Method, mach
 ## Install
 
 **From a release** (Windows x64, Linux x64, macOS arm64): download the archive for your platform from
-[Releases](https://github.com/L2-ootm/fsx/releases), check it against `SHA256SUMS.txt`, and put `fsx` (or `fsx.exe`)
+[Releases](https://github.com/L2-ootm/fsx-isoline/releases), check it against `SHA256SUMS.txt`, and put `fsx` (or `fsx.exe`)
 on your `PATH`.
 
 **From source** (Rust 1.88 or newer):
 
 ```sh
-cargo install fsx-indexer      # installs the `fsx` binary
+cargo install fsx-isoline      # installs the `fsx` binary
 # or
-git clone https://github.com/L2-ootm/fsx && cd fsx && cargo build --release
+git clone https://github.com/L2-ootm/fsx-isoline && cd fsx-isoline && cargo build --release
 ```
 
 SQLite is compiled in (`rusqlite` with `bundled`), so there is nothing else to install.
@@ -117,6 +120,10 @@ claude mcp add fsx --scope user -- fsx mcp
   }
 }
 ```
+
+**One-click install** (registers `fsx mcp`; install the binary first):
+[Install in VS Code](https://insiders.vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%7B%22name%22%3A%22fsx%22%2C%22command%22%3A%22fsx%22%2C%22args%22%3A%5B%22mcp%22%5D%7D) ·
+[Install in Cursor](https://cursor.com/en/install-mcp?name=fsx&config=eyJjb21tYW5kIjoiZnN4IiwiYXJncyI6WyJtY3AiXX0%3D)
 
 Use the full path to the binary if it is not on the `PATH` of the client (on Windows, escape backslashes:
 `"C:\\tools\\fsx.exe"`). Per-client file locations are in [docs/MCP.md](docs/MCP.md).

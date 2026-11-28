@@ -10,13 +10,13 @@
 //!   fsx mcp                      MCP server on stdio
 //! Add --json for machine output.
 use clap::{Parser, Subcommand};
-use fsx_indexer::{mcp, mem, store, walk};
+use fsx_isoline::{mcp, mem, store, walk};
 use serde_json::{json, Value};
 use std::io::Write;
 use std::path::PathBuf;
 
 #[derive(Parser)]
-#[command(name = "fsx", version, about ="Persistent disk index: scan once, then du/find/since/dups in milliseconds")]
+#[command(name = "fsx", version, about = "Persistent disk index: scan once, then du/find/since/dups in milliseconds")]
 struct Cli {
     /// Print JSON instead of text.
     #[arg(long, global = true)]
@@ -216,7 +216,7 @@ fn run_mem(cmd: &MemCmd) -> store::Res<Value> {
         MemCmd::Link { from, to } => mem::link(from, to),
         MemCmd::Supersede { old, new } => mem::supersede(old, new),
         MemCmd::Reindex => mem::reindex_cmd(),
-        MemCmd::Model { cmd: ModelCmd::Pull } => fsx_indexer::embed::pull(),
+        MemCmd::Model { cmd: ModelCmd::Pull } => fsx_isoline::embed::pull(),
         MemCmd::Model { cmd: ModelCmd::Status } => mem::model_status(),
         MemCmd::Stats => mem::stats(),
     }

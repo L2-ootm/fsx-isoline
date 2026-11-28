@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FSX Indexer</title>
+<title>FSX Isoline</title>
 <meta name="description" content="Persistent disk index for people and AI agents: du, find, changes and duplicates in milliseconds from one Rust binary, served to agents over MCP.">
-<meta property="og:title" content="FSX Indexer: scan once, ask in milliseconds">
+<meta property="og:title" content="FSX Isoline: scan once, ask in milliseconds">
 <meta property="og:description" content="Persistent disk index for people and AI agents. CLI, MCP server and a local memory vault in one Rust binary.">
-<meta property="og:image" content="https://l2-ootm.github.io/fsx/assets/social-preview.png">
+<meta property="og:image" content="https://l2-ootm.github.io/fsx-isoline/assets/social-preview.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#07090D">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -21,22 +21,22 @@
 <body>
 
 <header class="bar">
-  <a class="brand" href="#" aria-label="FSX Indexer, top of page">
+  <a class="brand" href="#" aria-label="FSX Isoline, top of page">
     <svg viewBox="0 0 180 24" aria-hidden="true"><g id="lockup"></g></svg>
   </a>
   <nav aria-label="Sections">
     <a href="#install">Install</a><a href="#commands">Commands</a><a href="#mcp">MCP</a><a href="#memory">Memory</a><a href="#benchmarks">Benchmarks</a>
   </nav>
-  <a class="gh" href="https://github.com/L2-ootm/fsx">GitHub</a>
+  <a class="gh" href="https://github.com/L2-ootm/fsx-isoline">GitHub</a>
 </header>
 
 <div class="hero">
   <canvas id="terrain" aria-hidden="true"></canvas>
   <div class="in"><div class="col">
     <h1>Scan once.<br>Ask in milliseconds.</h1>
-    <p class="lede">fsx walks a drive once, keeps the result in a local index, and answers what is using space, where a file is,
+    <p class="lede">FSX Isoline walks a drive once, keeps the result in a local index, and answers what is using space, where a file is,
       what changed and what is duplicated. Agents get the same answers as MCP tools, in a few hundred tokens.</p>
-    <div class="cmd"><span class="p">&gt;</span><span id="install-cmd">cargo install fsx-indexer</span><button type="button" data-copy="install-cmd">Copy</button></div>
+    <div class="cmd"><span class="p">&gt;</span><span id="install-cmd">cargo install fsx-isoline</span><button type="button" data-copy="install-cmd">Copy</button></div>
     <div class="metrics" role="list">
       <div role="listitem"><b>181,515</b><span>files indexed</span></div>
       <div role="listitem"><b class="sig">2.6 s</b><span>full scan</span></div>
@@ -56,7 +56,7 @@
 
   <section id="demo">
     <h2>A recorded session</h2>
-    <p class="sub">Every line is real output from fsx on a generated demo folder. Nothing was typed by hand.</p>
+    <p class="sub">Every line is real output from <code>fsx</code> on a generated demo folder. Nothing was typed by hand.</p>
     <div class="demo"><img src="assets/fsx-demo.svg" width="1000" height="334" alt="Recorded fsx session: scan, du, find, dups, then memory add and recall on a demo folder"></div>
     <p class="caption">Recorded with <code>brand/demo/record.py</code>; the transcript is in <code>brand/demo/transcript.json</code>.</p>
 
@@ -70,13 +70,13 @@
     <h2>Install</h2>
     <p class="sub">One binary. SQLite is compiled in. No service, no account.</p>
     <h3>Release archive</h3>
-    <p>Download the archive for your platform from <a href="https://github.com/L2-ootm/fsx/releases">Releases</a>
+    <p>Download the archive for your platform from <a href="https://github.com/L2-ootm/fsx-isoline/releases">Releases</a>
       (Windows x64, Linux x64, macOS Apple silicon), check it against <code>SHA256SUMS.txt</code>, and put <code>fsx</code> on your <code>PATH</code>.</p>
     <h3>From source</h3>
-<pre><span class="p">&gt; </span>cargo install fsx-indexer        <span class="c"># Rust 1.88 or newer</span>
+<pre><span class="p">&gt; </span>cargo install fsx-isoline        <span class="c"># Rust 1.88 or newer</span>
 <span class="p">&gt; </span>fsx --version
 fsx 0.1.0</pre>
-    <p>Agents can follow <a href="https://github.com/L2-ootm/fsx/blob/main/install.md">install.md</a>, which also registers the MCP server
+    <p>Agents can follow <a href="https://github.com/L2-ootm/fsx-isoline/blob/main/install.md">install.md</a>, which also registers the MCP server
       and indexes a first root.</p>
   </section>
 
@@ -114,7 +114,7 @@ fsx 0.1.0</pre>
   }
 }</pre>
     <p>Use the full path if <code>fsx</code> is not on the client's <code>PATH</code>. Per-client config locations:
-      <a href="https://github.com/L2-ootm/fsx/blob/main/docs/MCP.md">docs/MCP.md</a>.</p>
+      <a href="https://github.com/L2-ootm/fsx-isoline/blob/main/docs/MCP.md">docs/MCP.md</a>.</p>
   </section>
 
   <section id="memory">
@@ -148,7 +148,7 @@ hits:
       </tbody>
     </table></div>
     <p>Query times include process start. AMD Ryzen 7 5700X, 16 logical CPUs, NVMe, Windows 11 build 26200. Not measured:
-      cold cache, spinning disks, Linux and macOS. Full method: <a href="https://github.com/L2-ootm/fsx/blob/main/docs/BENCHMARKS.md">docs/BENCHMARKS.md</a>.</p>
+      cold cache, spinning disks, Linux and macOS. Full method: <a href="https://github.com/L2-ootm/fsx-isoline/blob/main/docs/BENCHMARKS.md">docs/BENCHMARKS.md</a>.</p>
   </section>
 
   <section id="privacy">
@@ -177,10 +177,10 @@ hits:
 </div>
 
 <footer><div class="in">
-  <span>L2 Research Lab // FSX Indexer 0.1.0</span>
-  <a href="https://github.com/L2-ootm/fsx">Source</a>
-  <a href="https://github.com/L2-ootm/fsx/blob/main/CHANGELOG.md">Changelog</a>
-  <a href="https://github.com/L2-ootm/fsx/blob/main/SECURITY.md">Security</a>
+  <span>L2 Research Lab // FSX Isoline 0.1.0</span>
+  <a href="https://github.com/L2-ootm/fsx-isoline">Source</a>
+  <a href="https://github.com/L2-ootm/fsx-isoline/blob/main/CHANGELOG.md">Changelog</a>
+  <a href="https://github.com/L2-ootm/fsx-isoline/blob/main/SECURITY.md">Security</a>
   <span>MIT or Apache-2.0</span>
 </div></footer>
 
@@ -189,12 +189,12 @@ hits:
   // Lockup: same geometry as brand/build.py.
   (function () {
     const G = { F:"M5 19V5H19M5 12H15", S:"M19 5H5V12H19V19H5", X:"M5 5L19 19M19 5L5 19", I:"M5 5V19", N:"M5 19V5L19 19V5",
-                D:"M5 5H13L19 11V13L13 19H5Z", E:"M19 5H5V19H19M5 12H15", R:"M5 19V5H19V12H5M12 12L19 19" };
+                D:"M5 5H13L19 11V13L13 19H5Z", E:"M19 5H5V19H19M5 12H15", R:"M5 19V5H19V12H5M12 12L19 19", O:"M5 5H19V19H5Z", L:"M5 5V19H19" };
     const word = (t, x, y, s, sw) => { let o = "", tx = x; for (const ch of t) { o += `<path d="${G[ch]}" transform="translate(${tx} ${y}) scale(${s})" stroke="#fff" fill="none" stroke-width="${sw / s}" stroke-linecap="square" stroke-linejoin="miter"/>`; tx += (ch === "I" ? 10 : 20) * s; } return o; };
     document.getElementById("lockup").innerHTML =
       '<path d="M5 19V5H19M5 12H15" stroke="#fff" fill="none" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter"/><rect x="10" y="17.5" width="3" height="3" fill="#00E5FF"/>' +
       word("FSX", 28, 0, 1, 3) + '<path d="M94.5 19L98.5 5M100.5 19L104.5 5" stroke="#7E8A97" fill="none" stroke-width="1.5" stroke-linecap="square"/>' +
-      word("INDEXER", 110, 9.5, 0.5, 1.75);
+      word("ISOLINE", 110, 9.5, 0.5, 1.75);
   })();
 
   // Terrain: interactive in the hero only, masked away from the text column by CSS.

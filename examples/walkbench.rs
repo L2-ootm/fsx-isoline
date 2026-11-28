@@ -6,7 +6,7 @@
 //! --sweep 4,8,16  walk the tree once per thread count (after one warm-up) and print each time.
 //! --hash          duplicate detection: size -> head+tail hash -> full blake3 (only colliding files).
 //! --hash-all      fully hash every file (for a complete manifest).
-use fsx_indexer::{hash, walk};
+use fsx_isoline::{hash, walk};
 
 use clap::Parser;
 use std::collections::HashMap;

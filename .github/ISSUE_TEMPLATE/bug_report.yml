@@ -6,7 +6,7 @@ body:
     attributes:
       value: |
         Do not paste real paths, index files or vault notes you would not want public. Replace them with placeholders.
-        Security problems go to https://github.com/L2-ootm/fsx/security/advisories/new instead.
+        Security problems go to https://github.com/L2-ootm/fsx-isoline/security/advisories/new instead.
   - type: input
     id: version
     attributes:

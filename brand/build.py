@@ -1,4 +1,4 @@
-"""Generate every FSX logo file from one geometry, then rasterize PNG/ICO variants with headless Chrome.
+"""Generate every FSX Isoline logo file from one geometry, then rasterize PNG/ICO variants with headless Chrome.
 
     python brand/build.py [--chrome PATH]
 
@@ -38,6 +38,8 @@ GLYPHS = {
     "D": "M5 5H13L19 11V13L13 19H5Z",
     "E": "M19 5H5V19H19M5 12H15",
     "R": "M5 19V5H19V12H5M12 12L19 19",
+    "O": "M5 5H19V19H5Z",
+    "L": "M5 5V19H19",
 }
 ADV = 20  # advance per letter cell
 NARROW = {"I": 10}  # letters with a narrower cell
@@ -75,11 +77,11 @@ def svg(w, h, body, title, bg=None):
 
 
 def lockup(ink, node, label):
-    # mark | FSX | // | INDEXER (half scale, label weight)
+    # mark | FSX | // | ISOLINE (half scale, label weight)
     body = mark(ink, node)
     body += word("FSX", x0=28, color=ink)
     body += f'<path d="M94.5 19L98.5 5M100.5 19L104.5 5" stroke="{label}" fill="none" stroke-width="1.5" stroke-linecap="square"/>'
-    body += word("INDEXER", x0=110, y0=9.5, scale=0.5, color=ink, sw=1.75)
+    body += word("ISOLINE", x0=110, y0=9.5, scale=0.5, color=ink, sw=1.75)
     return body
 
 
@@ -99,8 +101,8 @@ def build_svgs():
     files["fsx-mark-light.svg"] = svg(24, 24, mark(INK_LIGHT, CYAN_LIGHT), "FSX")
     files["fsx-wordmark-dark.svg"] = svg(64, 24, word("FSX", color=INK), "FSX")
     files["fsx-wordmark-light.svg"] = svg(64, 24, word("FSX", color=INK_LIGHT), "FSX")
-    files["fsx-lockup-dark.svg"] = svg(180, 24, lockup(INK, CYAN, "#7E8A97"), "FSX Indexer")
-    files["fsx-lockup-light.svg"] = svg(180, 24, lockup(INK_LIGHT, CYAN_LIGHT, "#5B6573"), "FSX Indexer")
+    files["fsx-lockup-dark.svg"] = svg(180, 24, lockup(INK, CYAN, "#7E8A97"), "FSX Isoline")
+    files["fsx-lockup-light.svg"] = svg(180, 24, lockup(INK_LIGHT, CYAN_LIGHT, "#5B6573"), "FSX Isoline")
     # App icon: void square, 2px-class corner (rx 2 on 32), mark inset.
     icon = (f'<rect width="32" height="32" rx="2" fill="{VOID}"/>' + mark(INK, CYAN, x=4, y=4))
     files["fsx-icon.svg"] = svg(32, 32, icon, "FSX")
