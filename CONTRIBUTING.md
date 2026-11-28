@@ -19,7 +19,7 @@ cargo clippy --all-targets -- -D warnings
 ```
 
 CI runs the same four commands on Windows, Linux and macOS, plus a build on the minimum supported Rust version
-(1.88). Tests that touch environment variables (`FSX_HOME`, `FSX_VAULT`, `FSX_DENY`) hold `store::ENV_LOCK`; new
+(1.89). Tests that touch environment variables (`FSX_HOME`, `FSX_VAULT`, `FSX_DENY`) hold `store::ENV_LOCK`; new
 tests that set them must do the same.
 
 ## Rules for changes

@@ -69,7 +69,7 @@ Both tools counted the same 181,515 files and 46,273,462,957 bytes. Method, mach
 [Releases](https://github.com/L2-ootm/fsx-isoline/releases), check it against `SHA256SUMS.txt`, and put `fsx` (or `fsx.exe`)
 on your `PATH`.
 
-**From source** (Rust 1.88 or newer):
+**From source** (Rust 1.89 or newer):
 
 ```sh
 cargo install fsx-isoline      # installs the `fsx` binary
@@ -175,7 +175,7 @@ See [SECURITY.md](SECURITY.md).
 
 | | Windows | Linux | macOS |
 |---|---|---|---|
-| Tests pass | yes (24) | yes (23, Rust 1.88, Debian container) | in CI, not yet run |
+| Tests pass | yes (24, CI) | yes (CI) | yes (CI) |
 | Benchmarked | yes | no | no |
 | Junction and reparse-point handling, file attributes | yes | n/a (symlinks are not followed) | n/a |
 | `scan`, `du`, `find`, `since`, `dups`, `mem`, `mcp` | yes | yes | expected, unverified |

@@ -29,7 +29,7 @@ shasum -a 256 -c SHA256SUMS.txt --ignore-missing
 
 Put the binary in a folder on the `PATH` (for example `~/.local/bin`, or `%USERPROFILE%\.local\bin` on Windows).
 
-**Cargo.** `cargo install fsx-isoline` (needs Rust 1.88 or newer; builds SQLite from source, so a C compiler must be
+**Cargo.** `cargo install fsx-isoline` (needs Rust 1.89 or newer; builds SQLite from source, so a C compiler must be
 present: MSVC Build Tools on Windows, `cc` elsewhere).
 
 Check: `fsx --version` prints `fsx 0.1.0`.
