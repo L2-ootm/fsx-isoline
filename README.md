@@ -60,7 +60,16 @@ for the walk again, and the output floods the model's context. fsx pays once and
 | `fsx du` from the index | 23.7 ms |
 | `fsx find --ext dll --min-size 10MB` | 133.8 ms |
 
-Both tools counted the same 181,515 files and 46,273,462,957 bytes. Method, machine and caveats:
+Both tools counted the same 181,515 files and 46,273,462,957 bytes.
+
+| On a 1 TB spinning disk, 157,108 files | Cold cache | Warm cache |
+|---|---|---|
+| `Get-ChildItem -Recurse -File` + sum of sizes | 28.3 s | 16.9 s |
+| `fsx scan --mode exact` | 14.5 s | 0.98 s |
+| `fsx du` from the index | 98 ms | 98 ms |
+
+Cold means the Windows file cache was purged before each run. On a cold spinning disk the walk is seek-bound, so the
+first scan gains about 2x; every query after it comes from the index. Method, machine and caveats:
 [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
 
 ## Install

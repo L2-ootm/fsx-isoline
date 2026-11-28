@@ -44,10 +44,37 @@ pwsh bench/bench.ps1 -Fsx target/release/fsx.exe -Root C:\Windows
 
 ### What this does not show
 
-- Cold cache. The first scan after a reboot reads directory metadata from disk and takes longer.
-- Spinning disks. All numbers above are from an NVMe drive.
+- Cold cache and spinning disks: see the next section.
 - Hashing speed. `dups` reads file content; its speed is the disk's read speed, not the CPU's.
 - Linux and macOS. The code builds and its tests pass on Linux (see CI), but no Linux benchmark has been run yet.
+
+## 2026-11-28: data drive on a spinning disk, cold and warm cache
+
+A 1 TB 7200 rpm SATA hard disk (WD10EZEX), NTFS, used as a data drive: 157,108 files, 27,205 directories, 506 GB.
+Same machine as above, fsx 0.1.0 (the published v0.1.0 Windows binary).
+
+| Measure | Cold (median of 3) | Warm (median of 3) |
+|---|---|---|
+| Files / bytes, both tools | 157,108 / 506,074,843,075 (same) | same |
+| **`fsx scan --mode exact`** (walk + index write, wall clock) | **14.5 s** (walk 13.6 s) | **0.98 s** (walk 0.34 s) |
+| `Get-ChildItem -Recurse -File -Force \| Measure-Object Length -Sum` | 28.3 s | 16.9 s |
+| `fsx du --top 15` from the index (median of 5) | | 98 ms |
+
+Cold runs (each one): [`bench/purge-standby.ps1`](../bench/purge-standby.ps1) in an elevated shell first. It flushes
+modified pages and purges the Windows standby list, which holds cached file data and NTFS metadata. Warm runs follow
+a run of the same tool with no purge. Cold individual runs: fsx 15.6 / 13.5 / 14.5 s, Get-ChildItem 26.5 / 30.6 / 28.3 s.
+
+What this shows and what it does not:
+
+- On a cold spinning disk the walk is bound by disk seeks, so fsx is about 2x faster than `Get-ChildItem`, not 15x.
+  Warm, fsx is about 17x faster. After the first scan, `du`, `find` and `since` answer from the index in milliseconds
+  whatever the cache state.
+- The standby purge does not reproduce a fresh boot exactly. The first fsx scan after a reboot on the same day took
+  40.6 s (one run, default `adaptive` mode, nothing cut), slower than the purged cold runs. Some metadata survives the
+  purge (for example in the disk's own cache or in memory the purge does not touch).
+- In one of four cold runs in the default `adaptive` mode, the walker cut a few slow subtrees on the cold disk and
+  indexed 1,672 fewer files (it reports such cuts in `cut_dirs` and `partial`). Use `--mode exact` on a cold spinning
+  disk when completeness matters. All table rows above are `--mode exact` with `cut_dirs=0`.
 
 ## Why a whole drive can be slow to walk
 

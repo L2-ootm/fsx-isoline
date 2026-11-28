@@ -147,8 +147,18 @@ hits:
         <tr><td><code>fsx since 7d</code> (15 runs)</td><td class="n">457.0 ms</td></tr>
       </tbody>
     </table></div>
-    <p>Query times include process start. AMD Ryzen 7 5700X, 16 logical CPUs, NVMe, Windows 11 build 26200. Not measured:
-      cold cache, spinning disks, Linux and macOS. Full method: <a href="https://github.com/L2-ootm/fsx-isoline/blob/main/docs/BENCHMARKS.md">docs/BENCHMARKS.md</a>.</p>
+    <div class="tw"><table>
+      <thead><tr><th>1 TB spinning disk, 157,108 files</th><th style="text-align:right">Cold</th><th style="text-align:right">Warm</th></tr></thead>
+      <tbody>
+        <tr><td><code>Get-ChildItem -Recurse -File</code> + sum of sizes</td><td class="n">28.3 s</td><td class="n">16.9 s</td></tr>
+        <tr class="win"><td><code>fsx scan --mode exact</code>, walk + index write</td><td class="n">14.5 s</td><td class="n">0.98 s</td></tr>
+        <tr class="win"><td><code>fsx du --top 15</code></td><td class="n">98 ms</td><td class="n">98 ms</td></tr>
+      </tbody>
+    </table></div>
+    <p>Medians of 3 (du: 5). Cold = Windows file cache purged before each run (<code>bench/purge-standby.ps1</code>). On a cold
+      spinning disk the walk is seek-bound, so the first scan gains about 2x; queries after it come from the index.</p>
+    <p>Query times include process start. AMD Ryzen 7 5700X, 16 logical CPUs, NVMe and a 7200 rpm SATA disk, Windows 11 build 26200.
+      Not measured: Linux and macOS. Full method: <a href="https://github.com/L2-ootm/fsx-isoline/blob/main/docs/BENCHMARKS.md">docs/BENCHMARKS.md</a>.</p>
   </section>
 
   <section id="privacy">
