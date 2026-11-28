@@ -58,7 +58,9 @@ recorded in the README "Platforms" table. Patterns follow `brand/RESEARCH.md`.
 > - `fsx du` from the index: 23.7 ms (includes process start)
 >
 > Both tools counted the same 181,515 files and 46,273,462,957 bytes. The script is `bench/bench.ps1` and the method
-> is in docs/BENCHMARKS.md. I have not measured cold cache, spinning disks, Linux or macOS yet.
+> is in docs/BENCHMARKS.md. On a 1 TB spinning disk with the Windows file cache purged, the first scan
+> takes 14.5 s against 28.3 s for Get-ChildItem (seek-bound, so about 2x); warm it is 0.98 s against 16.9 s.
+> I have not benchmarked Linux or macOS yet.
 >
 > The same binary runs `fsx mcp`, an MCP server with nine tools, so Claude Code, Cursor and others get a JSON answer of
 > a few lines instead of a directory dump. Each answer carries `index_age_s` so the agent knows how stale it is.

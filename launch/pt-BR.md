@@ -25,7 +25,7 @@ para materiais próprios:
 > Método e ressalvas: docs/BENCHMARKS.md.
 >
 > **Limites conhecidos:** testes passam no Windows (24) e no Linux (23); macOS compila no CI mas não foi rodado à mão.
-> Benchmarks só no Windows, sem números de cache frio. Um novo scan reconstrói o índice (mantendo os hashes).
+> Benchmarks só no Windows (SSD NVMe e HD mecânico, frio e com cache). Um novo scan reconstrói o índice (mantendo os hashes).
 
 ## Post de lançamento (LinkedIn / blog)
 
