@@ -35,7 +35,7 @@ path = "src/main.rs"
 rayon = "1"
 blake3 = "1"
 clap = { version = "4", features = ["derive"] }
-rusqlite = { version = "0.37", features = ["bundled"] }
+rusqlite = { version = "0.43", features = ["bundled"] }
 serde_json = "1"
 unicode-normalization = "0.1"
 
