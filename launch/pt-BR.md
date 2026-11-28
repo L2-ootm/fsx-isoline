@@ -40,8 +40,9 @@ para materiais próprios:
 > - `fsx scan --mode exact` (varre e grava o índice): 2,6 s
 > - `fsx du` a partir do índice: 23,7 ms (contando a inicialização do processo)
 >
-> As duas ferramentas contaram os mesmos 181.515 arquivos e 46.273.462.957 bytes. Ainda não medi cache frio, HD
-> mecânico, Linux nem macOS.
+> As duas ferramentas contaram os mesmos 181.515 arquivos e 46.273.462.957 bytes. Num HD mecânico de 1 TB com o cache do
+> Windows limpo, o primeiro scan leva 14,5 s contra 28,3 s do Get-ChildItem (o disco limita, cerca de 2x); com cache,
+> 0,98 s contra 16,9 s. Ainda não medi Linux nem macOS.
 >
 > O mesmo binário roda `fsx mcp`, um servidor MCP com nove ferramentas: Claude Code, Cursor e outros recebem poucas
 > linhas de JSON em vez de uma listagem, sempre com a idade do índice (`index_age_s`).
