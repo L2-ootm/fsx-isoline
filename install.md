@@ -18,8 +18,8 @@ Verify it before extracting:
 
 ```powershell
 # Windows
-(Get-FileHash .\fsx-isoline-0.1.0-x86_64-pc-windows-msvc.zip -Algorithm SHA256).Hash.ToLower()
-Select-String fsx-isoline-0.1.0-x86_64-pc-windows-msvc.zip SHA256SUMS.txt
+(Get-FileHash .\fsx-isoline-0.1.1-x86_64-pc-windows-msvc.zip -Algorithm SHA256).Hash.ToLower()
+Select-String fsx-isoline-0.1.1-x86_64-pc-windows-msvc.zip SHA256SUMS.txt
 ```
 
 ```sh
@@ -32,7 +32,7 @@ Put the binary in a folder on the `PATH` (for example `~/.local/bin`, or `%USERP
 **Cargo.** `cargo install fsx-isoline` (needs Rust 1.89 or newer; builds SQLite from source, so a C compiler must be
 present: MSVC Build Tools on Windows, `cc` elsewhere).
 
-Check: `fsx --version` prints `fsx 0.1.0`.
+Check: `fsx --version` prints `fsx 0.1.1`.
 
 ## 2. Register the MCP server
 

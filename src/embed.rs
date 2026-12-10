@@ -536,16 +536,19 @@ pub fn refresh(c: &Connection, model: &mut Model) -> Res<usize> {
     Ok(n)
 }
 
-/// Note ids nearest to `query`, best first, at most `cfg.top`, cosine >= `cfg.min_sim`.
-pub fn nearest(c: &Connection, model: &mut Model, query: &str, cfg: &Cfg) -> Res<Vec<(String, f32)>> {
+/// Note ids nearest to `query`, best first, at most `cfg.top`, cosine >= `cfg.min_sim`. Superseded notes are
+/// left out unless `with_superseded` (recall hides them anyway, so they would only take slots from live notes).
+pub fn nearest(c: &Connection, model: &mut Model, query: &str, cfg: &Cfg, with_superseded: bool) -> Res<Vec<(String, f32)>> {
     refresh(c, model)?;
     let q = model.embed(query)?;
     if q.iter().all(|x| *x == 0.0) {
         return Ok(Vec::new());
     }
     let mut out: Vec<(String, f32)> = Vec::new();
-    let mut st = c.prepare("SELECT id, v FROM vecs").map_err(e)?;
-    for r in st.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, Vec<u8>>(1)?))).map_err(e)?.flatten() {
+    let mut st = c
+        .prepare("SELECT v.id, v.v FROM vecs v JOIN notes n ON n.id = v.id WHERE ?1 OR n.superseded_by = ''")
+        .map_err(e)?;
+    for r in st.query_map([with_superseded], |r| Ok((r.get::<_, String>(0)?, r.get::<_, Vec<u8>>(1)?))).map_err(e)?.flatten() {
         let s = cos(&q, &from_blob(&r.1));
         if s >= cfg.min_sim {
             out.push((r.0, s));

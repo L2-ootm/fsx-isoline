@@ -1,6 +1,6 @@
 [package]
 name = "fsx-isoline"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 rust-version = "1.89"
 description = "Persistent disk index for people and AI agents: scan once, then du/find/since/dups in milliseconds, plus a local memory vault and an MCP server."

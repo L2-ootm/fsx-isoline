@@ -136,6 +136,37 @@ pub fn terms(q: &str) -> Vec<String> {
         .collect()
 }
 
+/// Synonym groups from `<vault>\_design\synonyms.txt`: one group per line, words separated by spaces, commas or
+/// `=`, `#` starts a comment. Words are folded like query terms. A missing file means no groups.
+pub fn synonym_groups() -> Vec<Vec<String>> {
+    let Some(text) = vault_dir().ok().and_then(|v| std::fs::read_to_string(v.join("_design").join("synonyms.txt")).ok()) else {
+        return Vec::new();
+    };
+    parse_synonyms(&text)
+}
+
+pub fn parse_synonyms(text: &str) -> Vec<Vec<String>> {
+    text.lines()
+        .map(|l| l.split('#').next().unwrap_or(""))
+        .map(|l| fold(l).split(|c: char| c.is_whitespace() || c == ',' || c == '=').filter(|w| w.len() >= 2).map(String::from).collect::<Vec<_>>())
+        .filter(|g| g.len() >= 2)
+        .collect()
+}
+
+/// Words that share a synonym group with a query term and are not query terms already (cross-language bridging
+/// for FTS5).
+pub fn expand(ts: &[String], groups: &[Vec<String>]) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for g in groups.iter().filter(|g| g.iter().any(|w| ts.contains(w))) {
+        for w in g {
+            if !ts.contains(w) && !out.contains(w) {
+                out.push(w.clone());
+            }
+        }
+    }
+    out
+}
+
 /// What `add` refuses to store: e-mail addresses, phone-like digit runs, and token-like secrets.
 pub fn pii_check(s: &str) -> Res<()> {
     for w in s.split(|c: char| c.is_whitespace() || "<>()[]{},;\"'`".contains(c)) {
@@ -519,8 +550,10 @@ pub fn recall(q: &RecallQ) -> Res<Value> {
     if ts.is_empty() {
         return Err("query has no searchable words".into());
     }
-    // 1. BM25 over weighted columns: title, summary, tags, entities, body.
-    let fts_q = ts.iter().map(|t| if t.len() >= 4 { format!("\"{t}\"*") } else { format!("\"{t}\"") }).collect::<Vec<_>>().join(" OR ");
+    // 1. BM25 over weighted columns: title, summary, tags, entities, body. Synonyms (synonyms.txt) widen this
+    //    list and entity matching; the type hint and the embedding use the question's own words.
+    let xs = expand(&ts, &synonym_groups());
+    let fts_q = ts.iter().chain(xs.iter()).map(|t| if t.len() >= 4 { format!("\"{t}\"*") } else { format!("\"{t}\"") }).collect::<Vec<_>>().join(" OR ");
     let mut fts: Vec<String> = Vec::new();
     {
         let mut st = c
@@ -542,7 +575,9 @@ pub fn recall(q: &RecallQ) -> Res<Value> {
         for r in st.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?))).map_err(e)?.flatten() {
             names.push(r);
         }
-        let matches = |name: &str| ts.iter().any(|t| t.len() >= 3 && (name == t || name.split('-').any(|p| p == t)));
+        // Whole name, or its first word ("ana" -> ana-souza, "acme" -> acme-dental-...). Later words are
+        // often generic ("whatsapp", "outreach", "memory") and pulled every note tied to the entity.
+        let matches = |name: &str| ts.iter().chain(xs.iter()).any(|t| t.len() >= 3 && (name == t || name.split('-').next() == Some(t.as_str())));
         let hit: HashSet<String> = names.iter().filter(|(n, _, _)| matches(n)).map(|(n, _, _)| n.clone()).collect();
         let own: Vec<&String> = names.iter().filter(|(n, _, o)| *o == 1 && hit.contains(n)).map(|(_, id, _)| id).collect();
         // Canonical names of matched own notes (an alias match also pulls notes that use the canonical slug).
@@ -587,7 +622,7 @@ pub fn recall(q: &RecallQ) -> Res<Value> {
     //    (no model, bad file) leaves the ranking exactly as without it.
     let vec_list: Vec<String> = if q.semantic.unwrap_or(cfg.on) {
         crate::embed::Model::open(&cfg)
-            .and_then(|mut m| crate::embed::nearest(&c, &mut m, &q.query, &cfg))
+            .and_then(|mut m| crate::embed::nearest(&c, &mut m, &q.query, &cfg, q.include_superseded))
             .map(|v| v.into_iter().map(|(id, _)| id).collect())
             .unwrap_or_default()
     } else {
@@ -644,6 +679,9 @@ pub fn recall(q: &RecallQ) -> Res<Value> {
     }
     let mut out = json!({"query": q.query, "hits": hits, "more": more, "superseded_hidden": hidden, "budget": budget,
         "next": "fsx_mem_get with ids for full text"});
+    if !xs.is_empty() {
+        out["expanded"] = json!(xs);
+    }
     if !vec_list.is_empty() {
         out["semantic"] = json!(cfg.model.rsplit('/').next().unwrap_or(""));
     }
@@ -848,6 +886,9 @@ mod tests {
         assert_eq!(slug("Who is Marlow? (test)"), "who-is-marlow-test");
         assert_eq!(terms("What did Robin decide about Saturday deploys?"), ["robin", "decide", "saturday", "deploys"]);
         assert_eq!(list_val("[a, \"b c\", ]"), ["a", "b c"]);
+        let g = parse_synonyms("# c\nRobô bot, x\ncota = quota # note\nalone\n");
+        assert_eq!(g, [vec!["robo", "bot"], vec!["cota", "quota"]]);
+        assert_eq!(expand(&["robo".into(), "bot".into(), "cota".into()], &g), ["quota"]);
         assert!(pii_check("ping x@example.com today").is_err());
         assert!(pii_check("call +1 (555) 010-1234").is_err());
         assert!(pii_check("key sk-abcdefghijklmnopqrstuv").is_err());
@@ -1013,6 +1054,27 @@ restart relay quokka
         assert!(recall(&rq("SECRETWORD zebra")).unwrap()["hits"].as_array().unwrap().is_empty());
         assert_eq!(stats().unwrap()["superseded"], 1);
 
+        // Entities match on the whole name or its first word only: "whatsapp" (a later word) gives the entity's
+        // notes no boost, so the note that is about WhatsApp ranks first.
+        let desk = add_note("project", "Wadesk WhatsApp desk", "desk", "The desk.", &[], "2026-11-01");
+        let tied = add_note("fact", "Zebra cap note", "cap 25", "Cap is 25.", &["wadesk-whatsapp-desk"], "2026-11-30");
+        let plain = add_note("fact", "WhatsApp groups", "whatsapp groups", "WhatsApp groups and WhatsApp stickers.", &[], "2026-11-30");
+        let r = recall(&rq("wadesk")).unwrap();
+        assert!(ids(&r).contains(&desk) && ids(&r).contains(&tied), "{r}");
+        let r = recall(&rq("whatsapp")).unwrap();
+        assert_eq!(ids(&r)[0], plain, "{r}");
+
+        // Synonyms: `_design/synonyms.txt` bridges words across languages for FTS and entity matching.
+        let q = add_note("fact", "Buffer quota resets 22/12", "posts wait", "Quota is used up.", &[], "2026-11-30");
+        assert!(recall(&rq("cota")).unwrap()["hits"].as_array().unwrap().is_empty());
+        std::fs::create_dir_all(vault.join("_design")).unwrap();
+        std::fs::write(vault.join("_design/synonyms.txt"), "# pt en\ncota quota\nmesa desk\n").unwrap();
+        let r = recall(&rq("cota")).unwrap();
+        assert_eq!(ids(&r)[0], q, "{r}");
+        assert_eq!(r["expanded"], json!(["quota"]));
+        assert!(ids(&recall(&rq("mesa")).unwrap()).contains(&tied), "synonym reaches the entity");
+        std::fs::remove_file(vault.join("_design/synonyms.txt")).unwrap();
+
         // File listings still hide all of .fsx, vault included.
         store::scan(root.path(), crate::walk::Mode::Exact).unwrap();
         let f =
@@ -1092,6 +1154,9 @@ restart relay quokka
         let r = recall(&rq("fim de semana")).unwrap();
         assert!(!ids(&r).contains(&sat), "superseded note must stay hidden even when its vector matches: {r}");
         assert!(ids(&r).contains(&new_sat), "{r}");
+        let mut near = |all: bool| crate::embed::nearest(&fresh_db().unwrap(), &mut m, "fim de semana", &crate::embed::load_cfg().0, all).unwrap();
+        assert!(!near(false).iter().any(|(id, _)| *id == sat), "superseded notes take no vector slot");
+        assert!(near(true).iter().any(|(id, _)| *id == sat));
         std::fs::remove_file(vault.join(format!("{sat}.md"))).unwrap();
         let out = reindex_cmd().unwrap();
         assert!(out["vectors"].as_str().unwrap().starts_with("0 embedded"), "{out}");
